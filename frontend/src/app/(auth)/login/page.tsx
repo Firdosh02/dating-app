@@ -1,0 +1,14 @@
+"use client";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
+import { authenticate } from "@/lib/api/auth";
+import { Button, Card, ErrorText } from "@/components/Ui";
+
+function LoginForm() {
+  const router = useRouter(); const params = useSearchParams();
+  const [email, setEmail] = useState(""); const [password, setPassword] = useState(""); const [visible, setVisible] = useState(false); const [busy, setBusy] = useState(false); const [error, setError] = useState("");
+  async function submit(event: React.FormEvent) { event.preventDefault(); setError(""); setBusy(true); try { await authenticate("/auth/login", { email, password }); router.push("/dashboard"); } catch (err) { setError(err instanceof Error ? err.message : "Could not log in."); } finally { setBusy(false); } }
+  return <><p className="text-sm text-coral">Welcome back</p><h1 className="mt-2 font-display text-4xl font-semibold text-ink">Pick up where you left off.</h1><p className="mt-3 text-sm text-muted">Your next little moment is waiting.</p>{params.get("expired") && <p className="mt-5 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">Your session ended. Log in again to continue.</p>}{error && <div className="mt-5"><ErrorText>{error}</ErrorText></div>}<form onSubmit={submit} className="mt-7 space-y-5"><label className="block text-sm font-semibold text-ink">Email<input required type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} className="form-input mt-2" /></label><label className="block text-sm font-semibold text-ink">Password<div className="relative mt-2"><input required minLength={8} type={visible ? "text" : "password"} autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} className="form-input pr-20" /><button type="button" onClick={() => setVisible(!visible)} className="absolute inset-y-0 right-4 text-xs font-semibold text-coral">{visible ? "Hide" : "Show"}</button></div></label><Button disabled={busy} className="w-full">{busy ? "Logging you in…" : "Log in"}</Button></form><p className="mt-6 text-center text-sm text-muted">New to Together? <Link className="font-semibold text-coral" href="/register">Create an account</Link></p></>;
+}
+export default function LoginPage() { return <main className="grid min-h-screen bg-cream md:grid-cols-2"><aside className="hidden flex-col justify-between bg-[#f2e4da] p-12 md:flex"><Link href="/" className="font-display text-xl font-bold text-ink">♥ together</Link><p className="font-display max-w-md text-5xl leading-tight text-ink">“The best conversations start with one good question.”</p><p className="text-sm text-muted">A softer way to stay close.</p></aside><div className="grid place-items-center p-5 sm:p-10"><Card className="w-full max-w-md"><Suspense><LoginForm /></Suspense></Card></div></main>; }

@@ -1,0 +1,13 @@
+"use client";
+import { useEffect, useState } from "react";
+import { AppNav } from "@/components/AppNav";
+import { Button, Card, ErrorText, Spinner } from "@/components/Ui";
+import { getCouple } from "@/lib/api/couples";
+import { getMe, updateMe } from "@/lib/api/users";
+import type { Couple, User } from "@/types/api";
+export default function ProfilePage() {
+  const [user, setUser] = useState<User | null>(null); const [couple, setCouple] = useState<Couple | null>(null); const [name, setName] = useState(""); const [busy, setBusy] = useState(false); const [message, setMessage] = useState(""); const [error, setError] = useState("");
+  useEffect(() => { Promise.all([getMe(), getCouple()]).then(([me, pair]) => { setUser(me); setName(me.display_name); setCouple(pair); }).catch(e => setError(e instanceof Error ? e.message : "Could not load your profile.")); }, []);
+  async function save(event: React.FormEvent) { event.preventDefault(); setBusy(true); setError(""); setMessage(""); try { const updated = await updateMe(name); setUser(updated); setName(updated.display_name); setMessage("Your name is all saved."); } catch (e) { setError(e instanceof Error ? e.message : "Could not save changes."); } finally { setBusy(false); } }
+  return <><AppNav /><main className="mx-auto max-w-3xl px-5 py-10"><p className="text-sm text-coral">The person behind the answers</p><h1 className="mt-2 font-display text-4xl font-semibold text-ink">Your profile.</h1>{!user && !error ? <div className="mt-8"><Spinner /></div> : error ? <div className="mt-8"><ErrorText>{error}</ErrorText></div> : user && <div className="mt-8 space-y-5"><Card><form onSubmit={save} className="space-y-5"><label className="block text-sm font-semibold">Your name<input required minLength={1} maxLength={80} className="form-input mt-2" value={name} onChange={e => setName(e.target.value)} /></label><label className="block text-sm font-semibold">Email<input readOnly className="form-input mt-2 bg-[#fbf8f5] text-muted" value={user.email} /></label>{error && <ErrorText>{error}</ErrorText>}{message && <p role="status" className="text-sm text-green-800">{message}</p>}<Button disabled={busy}>{busy ? "Saving…" : "Save profile"}</Button></form></Card><Card><div className="flex items-start justify-between"><div><p className="text-xs font-bold uppercase tracking-widest text-coral">Your shared space</p><h2 className="mt-2 font-display text-2xl font-semibold">{couple?.name ?? "Not set up yet"}</h2></div><span className="text-2xl text-coral">♡</span></div><div className="mt-5 flex flex-wrap gap-3">{couple?.members.map(member => <span key={member.id} className="rounded-full bg-[#fbf3ee] px-4 py-2 text-sm">{member.display_name}</span>)}</div></Card></div>}</main></>;
+}
