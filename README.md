@@ -163,3 +163,6 @@ CALL_RECONNECT_GRACE_SECONDS=30
 Configure your LiveKit server or Cloud project to send webhooks (`participant_joined`, `participant_left`, `room_finished`) to `POST /api/v1/calls/webhook`. Never expose `LIVEKIT_API_SECRET` or `LIVEKIT_WEBHOOK_SECRET` to the frontend.
 
 No extra frontend environment variables are required for voice calling: the Next.js frontend uses `livekit-client` inside a persistent root `CallProvider` and fetches `livekit_url` + short-lived tokens from `POST /api/v1/calls/{call_id}/token`. Visit `/calls` for call history and analytics.
+
+
+thank you
